@@ -1,1 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Platform Caption & Aspect-Ratio Studio</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; background: #0f1115; color: #f3f4f6; }
+    .layout { display: grid; grid-template-columns: 1fr 360px; gap: 20px; max-width: 1100px; }
+    .panel { background: #181b22; border: 1px solid #2b303c; border-radius: 12px; padding: 16px; }
+    textarea, select, input, button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 8px; border: 1px solid #343a48; background: #101318; color: #fff; }
+    textarea { min-height: 130px; resize: vertical; }
+    button { background: #2563eb; border: none; font-weight: 600; cursor: pointer; }
+    .meta { display: flex; justify-content: space-between; font-size: 13px; color: #9ca3af; margin-top: 8px; }
+    .frame-wrap { display: flex; justify-content: center; align-items: center; padding: 12px; }
+    .frame { position: relative; width: 100%; max-width: 300px; background: linear-gradient(160deg, #1f2937, #111827); border: 1px dashed #60a5fa; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; }
+    .safe { position: absolute; inset: 10% 8% 18% 8%; border: 1px dashed rgba(255,255,255,0.25); pointer-events: none; border-radius: 8px; }
+    .hook { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    .caption { font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="panel">
+      <h2>Caption & Hook Studio</h2>
+      <label>Platform Limit
+        <select id="platform" onchange="render()">
+          <option value="2200">Instagram / Reels (2200 chars)</option>
+          <option value="5000">YouTube Shorts Description (5000 chars)</option>
+          <option value="3000">LinkedIn Post (3000 chars)</option>
+          <option value="280">X / Short Post (280 chars)</option>
+        </select>
+      </label>
+      <input id="hook" placeholder="Opening hook (first 2 seconds / first line)" oninput="render()" />
+      <textarea id="caption" placeholder="Write caption, CTA, and hashtags..." oninput="render()"></textarea>
+      <div class="meta">
+        <span id="counter">0 chars</span>
+        <span id="hashtags">0 hashtags</span>
+      </div>
+      <button onclick="saveDraft()">Save Draft Locally</button>
+    </div>
 
+    <div class="panel">
+      <h3>Aspect-Ratio Safe Zone</h3>
+      <select id="ratio" onchange="render()">
+        <option value="9 / 16">9:16 Vertical (Reels / Shorts)</option>
+        <option value="4 / 5">4:5 Portrait (Feed)</option>
+        <option value="1 / 1">1:1 Square</option>
+        <option value="16 / 9">16:9 Horizontal (YouTube)</option>
+      </select>
+      <div class="frame-wrap">
+        <div class="frame" id="frame" style="aspect-ratio: 9 / 16;">
+          <div class="safe"></div>
+          <div class="hook" id="pHook">Your hook appears here</div>
+          <div class="caption" id="pCaption">Preview caption & CTA...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'social_studio_draft_v1';
+    function render() {
+      const limit = Number(platform.value);
+      const text = caption.value;
+      const tags = (text.match(/#\w+/g) || []).length;
+      counter.textContent = `${text.length} / ${limit} chars`;
+      counter.style.color = text.length > limit ? '#f87171' : '#9ca3af';
+      hashtags.textContent = `${tags} hashtags`;
+
+      pHook.textContent = hook.value || 'Your hook appears here';
+      pCaption.textContent = text || 'Preview caption & CTA...';
+      frame.style.aspectRatio = ratio.value;
+    }
+    function saveDraft() {
+      localStorage.setItem(KEY, JSON.stringify({
+        platform: platform.value, ratio: ratio.value, hook: hook.value, caption: caption.value
+      }));
+      alert('Draft saved locally.');
+    }
+    (() => {
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d) { platform.value = d.platform; ratio.value = d.ratio; hook.value = d.hook; caption.value = d.caption; }
+      render();
+    })();
+  </script>
+</body>
+</html>
